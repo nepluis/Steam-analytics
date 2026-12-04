@@ -1,3 +1,12 @@
+import json
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+PLAYERS_URL = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/"
+DETAILS_URL = "https://store.steampowered.com/api/appdetails"
+REVIEWS_URL = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
+
 def parse_players(appid, payload):
     resp = payload.get("response",{})
     return {
@@ -38,3 +47,22 @@ def parse_app_details(appid, payload):
         "developers": data.get("developers", []),
         "recommendations_total": (data.get("recommendations") or {}).get("total"),
     }
+
+
+def build_session():
+    session = requests.Session()
+    retry = Retry(
+        total=5,                                     # máximo 5 reintentos
+        backoff_factor=2,                            # espera cada vez más entre intentos
+        status_forcelist=[429, 500, 502, 503, 504],  # errores que vale la pena reintentar
+        allowed_methods=["GET"],
+        respect_retry_after_header=True,             # si Steam dice "espera N segundos", obedece
+    )
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    session.headers["User-Agent"] = "steam-analytics-portfolio/1.0"
+    return session
+
+def get_json(session, url, params):
+    r= session.get(url, params=params,timeout=30)
+    r.raise_for_status()
+    return r.json()
