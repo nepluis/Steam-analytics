@@ -2,6 +2,8 @@ import json
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+import csv
+import pathlib
 
 PLAYERS_URL = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/"
 DETAILS_URL = "https://store.steampowered.com/api/appdetails"
@@ -66,3 +68,18 @@ def get_json(session, url, params):
     r= session.get(url, params=params,timeout=30)
     r.raise_for_status()
     return r.json()
+
+def read_games(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return [row for row in csv.DictReader(f) if row.get("appid")]
+
+
+def write_jsonl(landing, source, snapshot_date, run_id, rows):
+    out_dir = pathlib.Path(landing) / source / f"dt={snapshot_date}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file = out_dir / f"{source}_{run_id}.jsonl"
+    with open(out_file, "w", encoding="utf-8") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return str(out_file)
+

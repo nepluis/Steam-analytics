@@ -1,4 +1,6 @@
-from fetch_steam import parse_players, parse_reviews, parse_app_details
+import json
+import pathlib
+from fetch_steam import parse_players, parse_reviews, parse_app_details, read_games, write_jsonl
 
 def test_parse_players():
     payload = {"response": {"player_count":12345,"result":1 }}
@@ -55,3 +57,20 @@ def test_parse_app_details_sin_exito():
     row = parse_app_details(1, {"1": {"success": False}})
     assert row["success"] is False
     assert row["name"] is None
+
+def test_write_jsonl(tmp_path):
+    rows = [{"appid": 1, "player_count": 10}, {"appid": 2, "player_count": 20}]
+    path = write_jsonl(str(tmp_path), "players", "2026-12-04", "abc123", rows)
+
+    assert path.endswith("players_abc123.jsonl")
+    assert "dt=2026-12-04" in path
+    lines = pathlib.Path(path).read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2
+    assert json.loads(lines[0]) == {"appid": 1, "player_count": 10}
+
+
+def test_read_games():
+    seed = pathlib.Path(__file__).parents[1] / "dbt" / "seeds" / "games.csv"
+    games = read_games(str(seed))
+    assert len(games) > 0
+    assert all(g["appid"].isdigit() for g in games)
