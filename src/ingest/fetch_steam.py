@@ -151,4 +151,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if main() != 0:
+        raise RuntimeError("Ingestion failed: too many games with errors")
