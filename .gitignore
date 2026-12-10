@@ -224,3 +224,7 @@ __marimo__/
 
 # Datos locales de la ingesta (no van a Git)
 landing/
+
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/

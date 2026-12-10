@@ -1,0 +1,20 @@
+name: steam_analytics
+version: "1.0.0"
+config-version: 2
+profile: steam_analytics
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  steam_analytics:
+    staging:
+      +schema: silver
+      +materialized: view
+
+seeds:
+  steam_analytics:
+    +schema: ref

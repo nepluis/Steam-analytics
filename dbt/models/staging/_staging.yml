@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: stg_steam__players
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [appid, snapshot_ts]
+    columns:
+      - name: appid
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('games')
+              field: appid
+      - name: player_count
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+  - name: stg_steam__app_details
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [appid, snapshot_ts]
+    columns:
+      - name: appid
+        data_tests: [not_null]
+      - name: discount_pct
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+      - name: currency
+        data_tests:
+          - accepted_values:
+              values: [USD]
+              config:
+                severity: warn
+
+  - name: stg_steam__reviews
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [appid, snapshot_ts]
+    columns:
+      - name: positive_ratio
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1      
+
+      

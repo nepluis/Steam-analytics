@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: steam
+    database: "{{ target.database }}"
+    schema: bronze
+    loaded_at_field: _ingested_at
+    freshness:
+      warn_after: {count: 30, period: hour}
+      error_after: {count: 54, period: hour}
+    tables:
+      - name: players
+      - name: app_details
+      - name: reviews

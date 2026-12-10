@@ -1,0 +1,14 @@
+version: 2
+
+seeds:
+  - name: games
+    config:
+      column_types:
+        appid: int
+    columns:
+      - name: appid
+        data_tests: [unique, not_null]
+      - name: segment
+        data_tests:
+          - accepted_values:
+              values: [indie_platformer, arcade]
