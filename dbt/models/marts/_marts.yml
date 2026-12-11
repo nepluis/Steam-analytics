@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: dim_games
+    columns:
+      - name: appid
+        data_tests: [unique, not_null]
+
+  - name: fct_game_daily
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [appid, activity_date]
+    columns:
+      - name: appid
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_games')
+              field: appid
+      - name: peak_players
+        data_tests: [not_null]
+
+  - name: mart_discount_impact
+    columns:
+      - name: sale_days
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 1
