@@ -1,0 +1,61 @@
+resources:
+  jobs:
+    steam_daily:
+      name: steam_daily_${bundle.target}
+
+      schedule:
+        quartz_cron_expression: "0 0 7 * * ?"
+        timezone_id: America/Mexico_City
+
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
+
+      max_concurrent_runs: 1
+
+      environments:
+        - environment_key: ingest_env
+          spec:
+            client: "2"
+            dependencies:
+              - requests
+        - environment_key: dbt_env
+          spec:
+            client: "2"
+            dependencies:
+              - dbt-databricks>=1.9,<2.0
+
+      tasks:
+        - task_key: ingest
+          environment_key: ingest_env
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          spark_python_task:
+            python_file: ../src/ingest/fetch_steam.py
+            parameters:
+              - --landing
+              - /Volumes/${var.catalog}/raw/steam_landing
+              - --games
+              - ${workspace.file_path}/dbt/seeds/games.csv
+
+        - task_key: bronze
+          depends_on:
+            - task_key: ingest
+          notebook_task:
+            notebook_path: ../src/bronze/autoloader_bronze.ipynb
+            base_parameters:
+              catalog: ${var.catalog}
+
+        - task_key: dbt_build
+          depends_on:
+            - task_key: bronze
+          environment_key: dbt_env
+          dbt_task:
+            project_directory: ../dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: analytics
+            commands:
+              - dbt deps
+              - dbt source freshness
+              - dbt build

@@ -1,0 +1,29 @@
+bundle:
+  name: steam_analytics
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catálogo de Unity Catalog para este ambiente
+  warehouse_id:
+    description: SQL Warehouse donde corre dbt
+    default: b31b53e053d3de34
+  alert_email:
+    description: Correo que recibe la alerta si el job falla
+    default: nepluis@gmail.com
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: steam_dev
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: steam_prod
