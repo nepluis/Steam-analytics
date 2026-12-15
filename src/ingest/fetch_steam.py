@@ -1,15 +1,15 @@
+import argparse
+import csv
+import datetime as dt
 import json
+import logging
+import pathlib
+import time
+import uuid
+
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-import csv
-import pathlib
-import argparse
-import datetime as dt
-import logging
-import sys
-import time
-import uuid
 
 PLAYERS_URL = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/"
 DETAILS_URL = "https://store.steampowered.com/api/appdetails"
@@ -88,8 +88,7 @@ def write_jsonl(landing, source, snapshot_date, run_id, rows):
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / f"{source}_{run_id}.jsonl"
     with open(out_file, "w", encoding="utf-8") as f:
-        for row in rows:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
     return str(out_file)
 
 def run(landing, games_path):
@@ -98,7 +97,7 @@ def run(landing, games_path):
     games = read_games(games_path)
 
     # 2. fecha/hora en UTC y un id único para esta corrida
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
     snapshot_ts = now.isoformat()
     snapshot_date = now.date().isoformat()
     run_id = uuid.uuid4().hex[:12]

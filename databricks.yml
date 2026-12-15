@@ -25,5 +25,7 @@ targets:
     mode: production
     workspace:
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      user_name: nepluis@gmail.com
     variables:
       catalog: steam_prod
