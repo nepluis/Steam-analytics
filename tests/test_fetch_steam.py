@@ -1,6 +1,14 @@
 import json
 import pathlib
-from fetch_steam import parse_players, parse_reviews, parse_app_details, read_games, write_jsonl
+
+from fetch_steam import (
+    parse_app_details,
+    parse_players,
+    parse_reviews,
+    read_games,
+    write_jsonl,
+)
+
 
 def test_parse_players():
     payload = {"response": {"player_count":12345,"result":1 }}
